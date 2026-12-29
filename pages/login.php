@@ -1,6 +1,7 @@
 <?php
 session_start();
-include '../config/koneksi.php';
+include __DIR__ . '/../config/koneksi.php';
+/** @var mysqli $conn */
 
 if (isset($_SESSION['admin_id'])) {
     header("Location: dashboard.php");
