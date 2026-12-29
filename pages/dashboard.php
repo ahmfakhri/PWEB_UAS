@@ -21,12 +21,14 @@ $first_name = explode(' ', trim($_SESSION['admin_name'] ?? 'Admin'))[0];
 ?>
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Dashboard - Mulungin Admin</title>
   <link rel="stylesheet" href="../assets/style.css">
 </head>
+
 <body>
   <div class="app-shell">
     <?php include '../components/sidebar.php'; ?>
@@ -37,7 +39,7 @@ $first_name = explode(' ', trim($_SESSION['admin_name'] ?? 'Admin'))[0];
         <div class="section-header">
           <div>
             <div class="eyebrow">Overview Operasional</div>
-            <h1>Selamat datang, <?= htmlspecialchars($first_name) ?></h1>
+            <h1>Hallo Admin, <?= htmlspecialchars($first_name) ?></h1>
             <p class="page-desc">Pantau aktivitas penjemputan dan pengelolaan sampah hari ini.</p>
           </div>
           <a href="dashboard.php" class="btn-outline">↻ Perbarui data</a>
@@ -94,11 +96,11 @@ $first_name = explode(' ', trim($_SESSION['admin_name'] ?? 'Admin'))[0];
                   <?php while ($r = mysqli_fetch_assoc($recent_q)):
                     [$lbl, $cls] = label_booking_status($r['status']);
                   ?>
-                  <tr>
-                    <td class="code-text"><?= htmlspecialchars($r['booking_code']) ?></td>
-                    <td><strong><?= htmlspecialchars($r['customer_name'] ?? '-') ?></strong></td>
-                    <td><span class="badge <?= $cls ?>"><?= $lbl ?></span></td>
-                  </tr>
+                    <tr>
+                      <td class="code-text"><?= htmlspecialchars($r['booking_code']) ?></td>
+                      <td><strong><?= htmlspecialchars($r['customer_name'] ?? '-') ?></strong></td>
+                      <td><span class="badge <?= $cls ?>"><?= $lbl ?></span></td>
+                    </tr>
                   <?php endwhile; ?>
                 </tbody>
               </table>
@@ -146,4 +148,5 @@ $first_name = explode(' ', trim($_SESSION['admin_name'] ?? 'Admin'))[0];
     </div>
   </div>
 </body>
+
 </html>
