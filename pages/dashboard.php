@@ -1,6 +1,7 @@
 <?php
-include '../config/auth.php';
-include '../config/koneksi.php';
+include __DIR__ . '/../config/auth.php';
+include __DIR__ . '/../config/koneksi.php';
+/** @var mysqli $conn */
 
 $page_title = 'Dashboard';
 
