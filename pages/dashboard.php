@@ -64,7 +64,7 @@ $first_name = explode(' ', trim($_SESSION['admin_name'] ?? 'Admin'))[0];
 
           <div class="stat-card">
             <div class="stat-top">
-              <span class="stat-label">Menunggu penjemputan</span>
+              <span class="stat-label">Dalam Proses</span>
               <span class="stat-icon">◷</span>
             </div>
             <div class="stat-value"><?= $waiting_pickups ?></div>
