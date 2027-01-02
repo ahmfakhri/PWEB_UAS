@@ -1,4 +1,6 @@
 <?php $current_page = basename($_SERVER['PHP_SELF']); ?>
+<!-- Backdrop gelap saat Sidebar Drawer dibuka di layar Mobile/HP (<= 768px) -->
+<div class="sidebar-backdrop" id="sidebarBackdrop"></div>
 <aside class="sidebar" id="appSidebar">
   <div class="sidebar-top">
     <div class="brand">
@@ -89,21 +91,83 @@
   </div>
 </aside>
 <script>
+// ===== LOGIKA SIDEBAR DESKTOP (COLLAPSE) & MOBILE (SLIDE-OUT DRAWER) =====
 (function () {
   var sidebar = document.getElementById('appSidebar');
   var toggle = document.getElementById('sidebarToggle');
+  var backdrop = document.getElementById('sidebarBackdrop');
   if (!sidebar || !toggle) return;
 
+  function isMobileView() {
+    return window.innerWidth <= 768;
+  }
+
+  // Pulihkan status collapse desktop dari localStorage
   if (localStorage.getItem('mulungin_sidebar_collapsed') === '1') {
     sidebar.classList.add('collapsed');
   }
 
+  function openMobileDrawer() {
+    sidebar.classList.add('mobile-open');
+    if (backdrop) backdrop.classList.add('show');
+    document.body.classList.add('drawer-open');
+  }
+
+  function closeMobileDrawer() {
+    sidebar.classList.remove('mobile-open');
+    if (backdrop) backdrop.classList.remove('show');
+    document.body.classList.remove('drawer-open');
+  }
+
+  // Tombol panah di dalam sidebar: tutup drawer pada HP, atau perkecil/perlebar pada Desktop
   toggle.addEventListener('click', function () {
+    if (isMobileView()) {
+      closeMobileDrawer();
+      return;
+    }
     sidebar.classList.toggle('collapsed');
     localStorage.setItem(
       'mulungin_sidebar_collapsed',
       sidebar.classList.contains('collapsed') ? '1' : '0'
     );
+  });
+
+  // Event delegation pada document karena topbar.php (#mobileMenuBtn) dimuat SETELAH sidebar.php
+  document.addEventListener('click', function (e) {
+    var btn = e.target.closest ? e.target.closest('#mobileMenuBtn') : null;
+    if (!btn) return;
+    if (sidebar.classList.contains('mobile-open')) {
+      closeMobileDrawer();
+    } else {
+      openMobileDrawer();
+    }
+  });
+
+  // Tutup drawer saat klik area gelap di luar sidebar
+  if (backdrop) {
+    backdrop.addEventListener('click', closeMobileDrawer);
+  }
+
+  // Tutup drawer otomatis saat salah satu menu navigasi diklik di layar HP
+  var navLinks = sidebar.querySelectorAll('.nav-item');
+  navLinks.forEach(function (link) {
+    link.addEventListener('click', function () {
+      if (isMobileView()) closeMobileDrawer();
+    });
+  });
+
+  // Tutup drawer saat menekan tombol Escape
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && sidebar.classList.contains('mobile-open')) {
+      closeMobileDrawer();
+    }
+  });
+
+  // Bersihkan state drawer mobile jika ukuran layar kembali diperlebar ke desktop
+  window.addEventListener('resize', function () {
+    if (!isMobileView()) {
+      closeMobileDrawer();
+    }
   });
 })();
 </script>
