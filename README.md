@@ -1,9 +1,9 @@
-# Mulungin — Aplikasi Pengelolaan & Penjemputan Sampah Daur Ulang
+# Platform Pengelolaan & Penjemputan Sampah Daur Ulang (Mulungin)
 
 **Mulungin** adalah sistem manajemen penjemputan sampah daur ulang yang terdiri dari:
-1. **Panel Web Admin** (`pages/*.php`) — berbasis PHP Native + MySQL untuk administrator mengelola akun pengguna, katalog harga, pemesanan, serta batch & rute peta.
-2. **REST API PHP Native** (`api/*.php`) — jembatan data JSON antara aplikasi mobile dan database MySQL `db_mulungin` (dilengkapi token HMAC-SHA256 dan algoritma Auto-Batching geospasial).
-3. **Aplikasi Mobile Flutter** (`mobile/`) — khusus untuk peran **Masyarakat (`customer`)** dan **Pengepul (`collector`)**. Akun **Admin** secara khusus diblokir dari aplikasi mobile dan hanya login lewat Web Panel.
+1. **Panel Web Admin** (`pages/*.php`) berbasis PHP Native + MySQL untuk administrator mengelola akun pengguna, katalog harga, pemesanan, serta batch & rute peta.
+2. **REST API PHP Native** (`api/*.php`) jembatan data JSON antara aplikasi mobile dan database MySQL `db_mulungin` (dilengkapi token HMAC-SHA256 dan algoritma Auto-Batching geospasial).
+3. **Aplikasi Mobile Flutter** (`mobile/`) khusus untuk peran **Masyarakat (`customer`)** dan **Pengepul (`collector`)**. Akun **Admin** secara khusus diblokir dari aplikasi mobile dan hanya login lewat Web Panel.
 
 ---
 
@@ -51,7 +51,7 @@ Tidak perlu melakukan *clone* repository atau menginstal tools developer.
 
 2. Pastikan menggunakan perangkat **Android 6.0+** dengan koneksi internet aktif.
 3. Buka file `.apk` yang sudah diunduh untuk menginstal *(jika diminta, izinkan instalasi aplikasi dari sumber tidak dikenal)*.
-4. Buka aplikasi **Mulungin** — aplikasi sudah otomatis terhubung ke server REST API online (`https://mulungin.serveousercontent.com/api`) tanpa konfigurasi tambahan.
+4. Buka aplikasi **Mulungin**, aplikasi sudah otomatis terhubung ke server REST API online (`https://mulungin.serveousercontent.com/api`) tanpa konfigurasi tambahan.
 5. Login menggunakan akun demo di bawah *(atau tombol isi cepat di halaman Login)*, atau daftar akun baru langsung dari aplikasi.
 
 ### 2. Panel Web Admin (Role Administrator)
@@ -65,11 +65,10 @@ Tidak perlu melakukan *clone* repository atau menginstal tools developer.
 | Peran | Email | Password | Platform |
 | --- | --- | --- | --- |
 | **Administrator** | `admin@mulungin.com` | `admin123` | Web Panel saja *(ditolak di mobile)* |
-| **Masyarakat** | `fulan.user@gmail.com` / `ahmad.user@gmail.com` | `user123` | Mobile App |
+| **Masyarakat** | `fulan.user@gmail.com` | `user123` | Mobile App |
 | **Pengepul 1** | `budi.collector@gmail.com` | `collector123` | Mobile App |
 | **Pengepul 2** | `collector@mulungin.com` | `collector123` | Mobile App |
 
-> **Catatan:** Tombol isi cepat di halaman Login mobile (`Masyarakat (Fulan)`) menggunakan `fulan.user@gmail.com`. Jika database masih memakai data dummy asli dari `database/db_mulungin.sql`, gunakan `ahmad.user@gmail.com` / `user123`.
 
 ---
 
