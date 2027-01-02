@@ -1,4 +1,4 @@
-# Mulungin — Aplikasi Pengelolaan & Penjemputan Sampah Daur Ulang
+# Platform Pengelolaan & Penjemputan Sampah Daur Ulang (Mulungin)
 
 **Mulungin** adalah sistem manajemen penjemputan sampah daur ulang yang terdiri dari:
 1. **Panel Web Admin** (`pages/*.php`) — berbasis PHP Native + MySQL untuk administrator mengelola akun pengguna, katalog harga, pemesanan, serta batch & rute peta.
@@ -65,11 +65,10 @@ Tidak perlu melakukan *clone* repository atau menginstal tools developer.
 | Peran | Email | Password | Platform |
 | --- | --- | --- | --- |
 | **Administrator** | `admin@mulungin.com` | `admin123` | Web Panel saja *(ditolak di mobile)* |
-| **Masyarakat** | `fulan.user@gmail.com` / `ahmad.user@gmail.com` | `user123` | Mobile App |
+| **Masyarakat** | `fulan.user@gmail.com` | `user123` | Mobile App |
 | **Pengepul 1** | `budi.collector@gmail.com` | `collector123` | Mobile App |
 | **Pengepul 2** | `collector@mulungin.com` | `collector123` | Mobile App |
 
-> **Catatan:** Tombol isi cepat di halaman Login mobile (`Masyarakat (Fulan)`) menggunakan `fulan.user@gmail.com`. Jika database masih memakai data dummy asli dari `database/db_mulungin.sql`, gunakan `ahmad.user@gmail.com` / `user123`.
 
 ---
 
