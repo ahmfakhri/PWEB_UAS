@@ -1,3 +1,5 @@
+// Provider state untuk role Masyarakat (customer):
+// memuat ringkasan beranda, katalog harga sampah, riwayat pesanan, buat pesanan baru, dan batalkan pesanan.
 import 'package:flutter/foundation.dart';
 
 import '../core/api_client.dart';
@@ -122,6 +124,7 @@ class CustomerProvider extends ChangeNotifier {
     }
   }
 
+  /// Membuat pesanan penjemputan baru lalu menyegarkan data beranda dan riwayat.
   Future<BookingModel?> createBooking({
     required int categoryId,
     required double estimatedWeight,
@@ -164,6 +167,7 @@ class CustomerProvider extends ChangeNotifier {
     }
   }
 
+  /// Membatalkan pesanan yang masih berstatus 'pending'.
   Future<bool> cancelBooking(int bookingId) async {
     _submitting = true;
     _error = null;

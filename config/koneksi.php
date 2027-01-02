@@ -1,4 +1,5 @@
 <?php
+// Konfigurasi koneksi database MySQL untuk panel Web Admin Mulungin
 $host = "localhost";
 $user = "root";
 $pass = "";            // Default Laragon kosong
@@ -12,6 +13,7 @@ if (!$conn) {
 
 mysqli_set_charset($conn, "utf8mb4");
 
+// Mengembalikan [label Bahasa Indonesia, class badge CSS] untuk status booking
 function label_booking_status($status) {
     $map = [
         'pending'   => ['Menunggu', 'badge-warning'],
@@ -22,6 +24,7 @@ function label_booking_status($status) {
     return $map[$status] ?? [$status, 'badge-info'];
 }
 
+// Mengembalikan [label Bahasa Indonesia, class badge CSS] untuk status batch rute
 function label_batch_status($status) {
     $map = [
         'open'        => ['Terbuka', 'badge-warning'],
@@ -31,6 +34,7 @@ function label_batch_status($status) {
     return $map[$status] ?? [$status, 'badge-info'];
 }
 
+// Mengembalikan label Bahasa Indonesia untuk peran pengguna
 function label_role($role) {
     $map = [
         'admin'     => 'Administrator',

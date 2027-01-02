@@ -1,3 +1,5 @@
+// Palet warna dan tema Material 3 Mulungin Mobile,
+// diselaraskan dengan tampilan Web Admin (hijau hutan, aksen lime, dan latar putih kehijauan).
 import 'package:flutter/material.dart';
 
 class AppColors {
@@ -13,7 +15,7 @@ class AppColors {
   static const Color textMain = Color(0xFF14221D);
   static const Color textMuted = Color(0xFF6B7C74);
 
-  // Badge palette matching web admin
+  // Warna badge status yang selaras dengan panel Web Admin
   static const Color successBg = Color(0xFFE8F8EE);
   static const Color successFg = Color(0xFF15803D);
   static const Color infoBg = Color(0xFFE8F1FF);

@@ -1,3 +1,4 @@
+// Kerangka navigasi utama role Masyarakat dengan 4 tab: Beranda, Katalog, Pesanan, dan Profil.
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 

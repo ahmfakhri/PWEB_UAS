@@ -1,10 +1,12 @@
 <?php
+// Halaman CRUD master katalog harga dan kategori sampah daur ulang (dipakai juga oleh REST API mobile)
 include __DIR__ . '/../config/auth.php';
 include __DIR__ . '/../config/koneksi.php';
 /** @var mysqli $conn */
 
 $page_title = 'Katalog harga';
 
+// Simpan kategori baru (id = 0) atau perbarui kategori yang sudah ada (id > 0)
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $id    = (int) ($_POST['id'] ?? 0);
     $name  = mysqli_real_escape_string($conn, trim($_POST['name']));

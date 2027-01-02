@@ -1,3 +1,4 @@
+// Widget label status berbentuk pil (badge) dengan skema warna seragam dengan Web Admin.
 import 'package:flutter/material.dart';
 
 import '../core/theme.dart';

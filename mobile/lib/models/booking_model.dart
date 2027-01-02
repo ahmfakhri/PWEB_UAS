@@ -1,3 +1,5 @@
+/// Model data pesanan penjemputan sampah (tabel bookings) beserta data relasi
+/// pelanggan, kategori sampah, batch, pengepul, dan urutan titik rute (Nearest-Neighbor).
 class BookingModel {
   final int id;
   final String bookingCode;
@@ -17,7 +19,7 @@ class BookingModel {
   final String statusLabel;
   final String createdAt;
 
-  // Joined optional fields
+  // Data tambahan hasil JOIN tabel lain dari REST API
   final String? customerName;
   final String? customerPhone;
   final String? categoryName;

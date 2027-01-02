@@ -1,3 +1,5 @@
+// Form pembuatan pesanan penjemputan sampah baru untuk Masyarakat.
+// Menghitung estimasi pendapatan secara langsung dan menggunakan peta OpenStreetMap untuk memilih titik jemput.
 import 'package:flutter/material.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:provider/provider.dart';

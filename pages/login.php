@@ -1,4 +1,5 @@
 <?php
+// Halaman login khusus Administrator Web Panel (pelanggan & pengepul menggunakan aplikasi mobile)
 session_start();
 include __DIR__ . '/../config/koneksi.php';
 /** @var mysqli $conn */
@@ -8,6 +9,7 @@ if (isset($_SESSION['admin_id'])) {
     exit;
 }
 
+// Proses autentikasi form login (mendukung password plaintext dummy dan hash bcrypt)
 $error = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $email = mysqli_real_escape_string($conn, trim($_POST['email'] ?? ''));

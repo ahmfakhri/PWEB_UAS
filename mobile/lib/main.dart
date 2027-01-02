@@ -1,3 +1,5 @@
+// Titik masuk utama aplikasi Mulungin Mobile (khusus Masyarakat & Pengepul).
+// Menghubungkan ApiClient ke state management Provider dan mengarahkan halaman sesuai role.
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -40,6 +42,8 @@ class MulunginApp extends StatelessWidget {
   }
 }
 
+/// Gerbang autentikasi: menampilkan splash saat memuat sesi tersimpan,
+/// halaman Login jika belum masuk, atau beranda sesuai role (Masyarakat / Pengepul).
 class _AuthGate extends StatelessWidget {
   const _AuthGate();
 

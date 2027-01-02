@@ -1,4 +1,5 @@
 <?php
+// Titik masuk utama Web Admin: arahkan ke dashboard jika sudah login, atau ke halaman login
 session_start();
 
 if (isset($_SESSION['admin_id'])) {

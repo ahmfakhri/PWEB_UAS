@@ -1,6 +1,12 @@
 <?php
 declare(strict_types=1);
 
+/**
+ * Endpoint ringkasan beranda (GET /api/dashboard.php).
+ * Respons dibedakan berdasarkan role pengguna yang sedang login:
+ * - customer  : total pendapatan, total berat, jumlah pesanan per status, 5 pesanan terbaru, katalog
+ * - collector : antrean pending sistem, jumlah batch aktif/selesai, total berat terjemput, daftar batch aktif
+ */
 require_once __DIR__ . '/bootstrap.php';
 /** @var mysqli $conn */
 
@@ -11,6 +17,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET') {
 $user   = require_mobile_auth($conn);
 $userId = (int) $user['id'];
 
+// Dashboard khusus role Masyarakat (customer)
 if ($user['role'] === 'customer') {
     $statStmt = mysqli_prepare(
         $conn,
@@ -81,7 +88,7 @@ if ($user['role'] === 'customer') {
     ]);
 }
 
-// Collector Dashboard
+// Dashboard khusus role Pengepul (collector)
 $poolRes = mysqli_query(
     $conn,
     "SELECT COUNT(*) AS pending_count, COALESCE(SUM(estimated_weight), 0) AS pending_weight

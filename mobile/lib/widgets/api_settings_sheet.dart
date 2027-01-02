@@ -1,3 +1,5 @@
+// Bottom sheet pengaturan URL Server REST API agar pengguna bisa berpindah
+// antara server Online (Serveo/VPS) dan server Lokal (PHP built-in server) tanpa build ulang APK.
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -129,7 +131,7 @@ class _ApiSettingsSheetState extends State<_ApiSettingsSheet> {
               keyboardType: TextInputType.url,
               decoration: const InputDecoration(
                 labelText: 'Base URL REST API',
-                hintText: 'http://192.168.1.10:8000/api',
+                hintText: 'https://mulungin.serveousercontent.com/api',
                 prefixIcon: Icon(Icons.link_rounded),
               ),
             ),

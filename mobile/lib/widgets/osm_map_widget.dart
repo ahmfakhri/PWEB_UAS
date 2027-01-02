@@ -1,3 +1,7 @@
+// Komponen peta OpenStreetMap berbasis flutter_map (tanpa perlu API key Google Maps):
+// 1. OsmLocationPicker      : pilih titik koordinat jemputan dengan ketuk peta / preset area
+// 2. OsmBatchRouteMap       : visualisasi rute batch dengan marker bernomor & garis polyline
+// 3. OsmSinglePointPreview  : pratinjau lokasi 1 pesanan pada modal detail
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
@@ -17,6 +21,7 @@ const List<AreaPreset> kCilacapPresets = [
   AreaPreset('Jl. Gatot Subroto', LatLng(-7.7186, 109.0135)),
 ];
 
+/// Peta interaktif bagi masyarakat untuk menentukan koordinat lokasi penjemputan sampah.
 class OsmLocationPicker extends StatefulWidget {
   final LatLng initialPoint;
   final ValueChanged<LatLng> onChanged;
@@ -133,6 +138,7 @@ class _OsmLocationPickerState extends State<OsmLocationPicker> {
   }
 }
 
+/// Peta rute pengepul yang menampilkan urutan titik kunjungan bernomor beserta garis penghubung.
 class OsmBatchRouteMap extends StatefulWidget {
   final List<BookingModel> stops;
   final ValueChanged<BookingModel>? onStopTap;
@@ -261,6 +267,7 @@ class _OsmBatchRouteMapState extends State<OsmBatchRouteMap> {
   }
 }
 
+/// Pratinjau peta sederhana untuk menampilkan satu titik koordinat pesanan.
 class OsmSinglePointPreview extends StatelessWidget {
   final double latitude;
   final double longitude;

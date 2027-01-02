@@ -1,17 +1,25 @@
 <?php
 declare(strict_types=1);
 
+/**
+ * Endpoint autentikasi aplikasi mobile:
+ * - GET  ?action=me       : cek sesi token & ambil profil pengguna aktif
+ * - POST ?action=login    : masuk akun Masyarakat / Pengepul (Admin ditolak 403)
+ * - POST ?action=register : daftar akun baru Masyarakat / Pengepul
+ */
 require_once __DIR__ . '/bootstrap.php';
 /** @var mysqli $conn */
 
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 $action = strtolower(trim((string) ($_GET['action'] ?? '')));
 
+// Validasi sesi token yang tersimpan di perangkat mobile
 if ($action === 'me' && $method === 'GET') {
     $user = require_mobile_auth($conn);
     json_response(200, true, 'Profil pengguna berhasil dimuat.', ['user' => $user]);
 }
 
+// Proses login: mendukung password plaintext (data dummy SQL) maupun hash bcrypt (akun hasil register)
 if ($action === 'login' && $method === 'POST') {
     $input    = get_request_data();
     $email    = trim((string) ($input['email'] ?? ''));
@@ -35,6 +43,7 @@ if ($action === 'login' && $method === 'POST') {
         json_response(401, false, 'Email atau password tidak sesuai.');
     }
 
+// Blokir akun admin karena admin hanya mengelola lewat Web Panel
     if ($user['role'] === 'admin') {
         json_response(
             403,
@@ -60,6 +69,7 @@ if ($action === 'login' && $method === 'POST') {
     ]);
 }
 
+// Proses pendaftaran akun baru (hanya boleh role customer atau collector)
 if ($action === 'register' && $method === 'POST') {
     $input    = get_request_data();
     $name     = trim((string) ($input['name'] ?? ''));
@@ -85,7 +95,7 @@ if ($action === 'register' && $method === 'POST') {
         $phone = '-';
     }
 
-    // Check duplicate email
+    // Cek apakah email sudah pernah terdaftar di tabel users
     $check = mysqli_prepare($conn, 'SELECT id FROM users WHERE email = ? LIMIT 1');
     if (!$check) {
         json_response(500, false, 'Gagal memeriksa email.');
@@ -100,6 +110,7 @@ if ($action === 'register' && $method === 'POST') {
         json_response(409, false, 'Email sudah terdaftar. Silakan gunakan email lain atau login.');
     }
 
+    // Simpan password dalam bentuk hash bcrypt yang aman
     $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
     $stmt = mysqli_prepare(
         $conn,

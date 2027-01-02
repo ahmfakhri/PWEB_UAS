@@ -1,3 +1,5 @@
+// Halaman beranda Masyarakat: total pendapatan daur ulang, ringkasan status pesanan,
+// shortcut buat pesanan baru, strip harga sampah hari ini, dan 5 pesanan terbaru.
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -26,10 +28,10 @@ class CustomerHomeScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
-              'Mulungin Masyarakat',
+              'Mulungin',
               style: TextStyle(fontSize: 11.5, color: AppColors.textMuted, fontWeight: FontWeight.w600),
             ),
-            Text('Halo, $firstName 👋'),
+            Text('Halo, $firstName!'),
           ],
         ),
         actions: [

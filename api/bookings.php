@@ -1,6 +1,15 @@
 <?php
 declare(strict_types=1);
 
+/**
+ * Endpoint pengelolaan pesanan penjemputan (bookings):
+ * - GET  ?id=X               : detail satu pesanan (sesuai hak akses pemilik / pengepul)
+ * - GET  ?status=...         : riwayat pesanan milik masyarakat
+ * - GET  ?pool=pending       : antrean pesanan pending yang belum masuk batch (untuk pengepul)
+ * - POST ?action=create      : masyarakat membuat pesanan penjemputan baru
+ * - POST ?action=cancel      : masyarakat membatalkan pesanan berstatus pending
+ * - POST ?action=complete_pickup : pengepul menginput berat aktual & menyelesaikan 1 titik jemputan
+ */
 require_once __DIR__ . '/bootstrap.php';
 /** @var mysqli $conn */
 
@@ -9,6 +18,9 @@ $action = strtolower(trim((string) ($_GET['action'] ?? '')));
 $user   = require_mobile_auth($conn);
 $userId = (int) $user['id'];
 
+/**
+ * Mengambil satu baris pesanan lengkap dengan relasi pelanggan, kategori, batch, dan pengepul.
+ */
 function fetch_single_booking(mysqli $conn, int $bookingId): ?array
 {
     $stmt = mysqli_prepare(
@@ -112,7 +124,7 @@ if ($method === 'GET') {
         ]);
     }
 
-    // Collector GET list -> pending pool
+    // Daftar pesanan untuk pengepul -> antrean status 'pending' yang belum masuk batch
     $pool = strtolower(trim((string) ($_GET['pool'] ?? 'pending')));
     if ($pool === 'pending') {
         $sql = "SELECT b.*,
@@ -140,7 +152,7 @@ if ($method === 'GET') {
 if ($method === 'POST') {
     $input = get_request_data();
 
-    // Customer: cancel pending booking
+    // Masyarakat: batalkan pesanan selama masih berstatus 'pending'
     if ($action === 'cancel') {
         if ($user['role'] !== 'customer') {
             json_response(403, false, 'Hanya masyarakat yang dapat membatalkan pesanannya.');
@@ -173,7 +185,7 @@ if ($method === 'POST') {
         ]);
     }
 
-    // Collector: input actual weight & complete stop pickup
+    // Pengepul: simpan berat aktual, hitung harga akhir, dan tandai titik sebagai 'completed'
     if ($action === 'complete_pickup') {
         if ($user['role'] !== 'collector') {
             json_response(403, false, 'Hanya pengepul yang dapat menyelesaikan penjemputan.');
@@ -224,6 +236,7 @@ if ($method === 'POST') {
 
         $batchId = (int) $booking['owned_batch_id'];
 
+        // Gunakan transaksi agar status batch dan status booking tetap konsisten
         mysqli_begin_transaction($conn);
 
         if ($booking['batch_status'] === 'open') {
@@ -278,7 +291,7 @@ if ($method === 'POST') {
         ]);
     }
 
-    // Customer: create booking (default POST or action=create)
+    // Masyarakat: buat pesanan penjemputan baru (aksi default POST atau ?action=create)
     if ($action === '' || $action === 'create') {
         if ($user['role'] !== 'customer') {
             json_response(403, false, 'Hanya masyarakat yang dapat membuat pesanan penjemputan.');
@@ -310,7 +323,7 @@ if ($method === 'POST') {
             json_response(400, false, 'Alamat lengkap penjemputan wajib diisi.');
         }
 
-        // Verify category exists
+        // Pastikan ID kategori sampah benar-benar ada di database
         $catStmt = mysqli_prepare($conn, 'SELECT id, name, price_per_kg FROM waste_categories WHERE id = ? LIMIT 1');
         mysqli_stmt_bind_param($catStmt, 'i', $categoryId);
         mysqli_stmt_execute($catStmt);
@@ -322,6 +335,7 @@ if ($method === 'POST') {
             json_response(404, false, 'Kategori sampah tidak ditemukan.');
         }
 
+        // Buat kode booking unik format BK-YYYYMMDD-XXXX (maksimal 5 percobaan)
         $bookingCode = '';
         for ($attempt = 0; $attempt < 5; $attempt++) {
             $candidate = 'BK-' . date('Ymd') . '-' . strtoupper(substr(bin2hex(random_bytes(3)), 0, 4));

@@ -1,6 +1,14 @@
 <?php
 declare(strict_types=1);
 
+/**
+ * Endpoint pengelolaan batch & rute penjemputan (khusus role Pengepul):
+ * - GET  ?id=X / ?code=...       : detail batch beserta daftar titik terurut Nearest-Neighbor
+ * - GET  ?status=active|completed: daftar batch milik pengepul + jumlah antrean pending
+ * - POST ?action=auto_batch      : mengelompokkan pesanan pending terdekat menjadi batch baru
+ * - POST ?action=start_route     : mengubah status batch dari 'open' menjadi 'on_progress'
+ * - POST ?action=complete_batch  : menutup batch menjadi 'completed' setelah semua titik selesai
+ */
 require_once __DIR__ . '/bootstrap.php';
 /** @var mysqli $conn */
 
@@ -9,6 +17,10 @@ $action = strtolower(trim((string) ($_GET['action'] ?? '')));
 $user   = require_mobile_auth($conn, ['collector']);
 $userId = (int) $user['id'];
 
+/**
+ * Mengambil detail satu batch milik pengepul, mengurutkan titik dengan Nearest-Neighbor,
+ * dan menghitung ringkasan jarak rute, progres selesai, berat, serta total pembayaran.
+ */
 function fetch_batch_detail(mysqli $conn, int $batchId, int $collectorId): ?array
 {
     $stmt = mysqli_prepare(
@@ -98,6 +110,9 @@ function fetch_batch_detail(mysqli $conn, int $batchId, int $collectorId): ?arra
     ];
 }
 
+/**
+ * Membentuk nama rute otomatis dari potongan alamat titik pertama yang ramah dibaca.
+ */
 function build_auto_batch_name(string $firstAddress, int $stopCount): string
 {
     $shortArea = trim($firstAddress);
@@ -105,7 +120,7 @@ function build_auto_batch_name(string $firstAddress, int $stopCount): string
         return "Rute Otomatis ({$stopCount} Titik)";
     }
 
-    // Extract concise area label before "(" or ","
+    // Ambil label area ringkas sebelum tanda "(" atau ","
     $parts = preg_split('/[,\(]/', $shortArea);
     $clean = trim((string) ($parts[0] ?? $shortArea));
     if (strlen($clean) > 36) {
@@ -199,6 +214,7 @@ if ($method === 'GET') {
 if ($method === 'POST') {
     $input = get_request_data();
 
+    // ===== Auto-Batching: kelompokkan pesanan pending terdekat secara otomatis =====
     if ($action === 'auto_batch') {
         $maxStops = isset($input['max_stops']) ? (int) $input['max_stops'] : 5;
         $maxStops = max(1, min(15, $maxStops));
@@ -218,6 +234,7 @@ if ($method === 'POST') {
 
         mysqli_begin_transaction($conn);
 
+        // Kunci baris pending dengan FOR UPDATE agar tidak terambil dua pengepul bersamaan
         $pendingRes = mysqli_query(
             $conn,
             "SELECT b.*, c.price_per_kg
@@ -238,7 +255,8 @@ if ($method === 'POST') {
             json_response(400, false, 'Belum ada pesanan berstatus Menunggu (pending) di sistem untuk dibuatkan batch.');
         }
 
-        // Select seed stop
+        // Tentukan titik awal (seed): terdekat dengan posisi pengepul jika dikirim, atau pesanan terlama
+        $seedIdx = 0;
         $seedIdx = 0;
         if ($collectorLat !== null && $collectorLng !== null) {
             $bestSeedDist = PHP_FLOAT_MAX;
@@ -257,7 +275,7 @@ if ($method === 'POST') {
         }
         $seed = $pending[$seedIdx];
 
-        // Filter candidates within radius_km from seed (if radius_km > 0)
+        // Saring kandidat pesanan dalam radius_km dari titik awal (radius <= 0 artinya semua area)
         $candidates = [];
         if ($radiusKm > 0) {
             foreach ($pending as $item) {
@@ -279,7 +297,7 @@ if ($method === 'POST') {
             $candidates = $pending;
         }
 
-        // Sort candidates by nearest-neighbor route order starting from collector or seed
+        // Urutkan kandidat dengan Nearest-Neighbor lalu ambil maksimal $maxStops titik
         if ($collectorLat !== null && $collectorLng !== null) {
             $orderedCandidates = order_stops_nearest_neighbor($candidates, $collectorLat, $collectorLng);
         } else {
@@ -296,7 +314,7 @@ if ($method === 'POST') {
         $selected = array_slice($orderedCandidates, 0, $maxStops);
         $stopCount = count($selected);
 
-        // Generate unique batch_code: BATCH-YYYYMMDD-NNN
+        // Buat kode batch unik berurutan harian: BATCH-YYYYMMDD-NNN
         $datePrefix = 'BATCH-' . date('Ymd') . '-';
         $countStmt = mysqli_prepare($conn, 'SELECT COUNT(*) AS cnt FROM batches WHERE batch_code LIKE ?');
         $likePattern = $datePrefix . '%';
@@ -368,6 +386,7 @@ if ($method === 'POST') {
         );
     }
 
+    // ===== Mulai Rute: ubah status batch menjadi 'on_progress' =====
     if ($action === 'start_route') {
         $batchId = (int) ($input['batch_id'] ?? 0);
         if ($batchId <= 0) {
@@ -400,6 +419,7 @@ if ($method === 'POST') {
         json_response(200, true, 'Rute penjemputan telah dimulai! Selamat bertugas.', ['batch' => $detail]);
     }
 
+    // ===== Selesaikan Batch: hanya diizinkan jika semua titik 'assigned' sudah selesai =====
     if ($action === 'complete_batch') {
         $batchId = (int) ($input['batch_id'] ?? 0);
         if ($batchId <= 0) {

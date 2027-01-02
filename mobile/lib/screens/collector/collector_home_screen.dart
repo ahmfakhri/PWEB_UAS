@@ -1,3 +1,5 @@
+// Halaman beranda Pengepul: menampilkan antrean pesanan pending sistem, tombol Buat Batch Otomatis,
+// metrik operasional, dan daftar batch aktif milik pengepul.
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -18,7 +20,13 @@ class CollectorHomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();
     final cp = context.watch<CollectorProvider>();
-    final firstName = (auth.user?.name ?? 'Pengepul').split(' ').first;
+    // Tampilkan dua kata pertama jika nama diawali sapaan 'Pak' atau 'Bu' (mis. 'Halo, Pak Budi!')
+    final nameParts = (auth.user?.name ?? 'Pengepul').trim().split(RegExp(r'\s+'));
+    final firstWord = nameParts.isNotEmpty ? nameParts[0] : 'Pengepul';
+    final shortName =
+        (firstWord.toLowerCase() == 'pak' || firstWord.toLowerCase() == 'bu') && nameParts.length > 1
+            ? '$firstWord ${nameParts[1]}'
+            : firstWord;
 
     return Scaffold(
       appBar: AppBar(
@@ -26,10 +34,10 @@ class CollectorHomeScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
-              'Mulungin Pengepul',
+              'Mulungin',
               style: TextStyle(fontSize: 11.5, color: AppColors.textMuted, fontWeight: FontWeight.w600),
             ),
-            Text('Halo, $firstName 🚛'),
+            Text('Halo, $shortName!'),
           ],
         ),
         actions: [

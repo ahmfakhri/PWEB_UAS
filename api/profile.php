@@ -1,6 +1,11 @@
 <?php
 declare(strict_types=1);
 
+/**
+ * Endpoint profil pengguna (GET/POST/PUT /api/profile.php):
+ * - GET      : mengambil data profil terbaru beserta statistik sesuai role
+ * - POST/PUT : memperbarui nama, telepon, alamat, dan opsional password
+ */
 require_once __DIR__ . '/bootstrap.php';
 /** @var mysqli $conn */
 
@@ -85,6 +90,7 @@ if ($method === 'POST' || $method === 'PUT') {
         $phone = '-';
     }
 
+    // Jika password baru diisi, wajib cocokkan password saat ini terlebih dahulu
     if ($newPassword !== '') {
         if (strlen($newPassword) < 6) {
             json_response(400, false, 'Password baru minimal 6 karakter.');

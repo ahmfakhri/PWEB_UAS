@@ -1,25 +1,36 @@
 <?php
 declare(strict_types=1);
 
-// Always return clean JSON, never raw HTML warnings/notices
+/**
+ * Bootstrap REST API Mobile Mulungin.
+ * Mengatur format respons JSON, header CORS, koneksi MySQL (db_mulungin),
+ * autentikasi token HMAC-SHA256, serta utilitas geospasial (Haversine & Nearest-Neighbor).
+ */
+
+// Matikan output error HTML agar setiap kegagalan tetap mengembalikan JSON bersih
 ini_set('display_errors', '0');
 error_reporting(E_ALL);
 mysqli_report(MYSQLI_REPORT_OFF);
 
-// CORS & JSON headers
+// Izinkan akses lintas origin (CORS) agar Flutter Web, Emulator, dan HP fisik bisa memanggil API
 header('Access-Control-Allow-Origin: *');
 header('Access-Control-Allow-Methods: GET, POST, PUT, PATCH, DELETE, OPTIONS');
 header('Access-Control-Allow-Headers: Content-Type, Authorization, X-Auth-Token, Accept');
 header('Content-Type: application/json; charset=utf-8');
 
+// Balas permintaan preflight OPTIONS dari browser tanpa mengeksekusi endpoint
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'OPTIONS') {
     http_response_code(200);
     exit;
 }
 
+// Kunci penanda tangan token & masa berlaku token (7 hari)
 define('MULUNGIN_API_SECRET', getenv('MULUNGIN_API_SECRET') ?: 'mulungin-mobile-jwt-secret-key-2026-change-in-prod');
-define('MULUNGIN_TOKEN_TTL_SECONDS', 60 * 60 * 24 * 7); // 7 days
+define('MULUNGIN_TOKEN_TTL_SECONDS', 60 * 60 * 24 * 7);
 
+/**
+ * Mengirim respons JSON terstandar { success, message, data? } lalu menghentikan skrip.
+ */
 function json_response(int $statusCode, bool $success, string $message, $data = null): void
 {
     http_response_code($statusCode);
@@ -34,6 +45,9 @@ function json_response(int $statusCode, bool $success, string $message, $data = 
     exit;
 }
 
+/**
+ * Membaca payload request dari body JSON (application/json) atau form-data ($_POST).
+ */
 function get_request_data(): array
 {
     $raw = file_get_contents('php://input');
@@ -50,6 +64,10 @@ function get_request_data(): array
     return $json;
 }
 
+/**
+ * Membuka koneksi ke database MySQL db_mulungin dengan timeout singkat (3 detik)
+ * agar server tidak menggantung saat layanan MySQL Laragon belum aktif.
+ */
 function connect_database(): mysqli
 {
     $user = 'root';
@@ -57,6 +75,7 @@ function connect_database(): mysqli
     $db   = 'db_mulungin';
     $port = 3306;
 
+    // Coba 127.0.0.1 terlebih dahulu untuk menghindari jeda resolusi host localhost di Windows
     $hosts = ['127.0.0.1', 'localhost'];
     foreach ($hosts as $host) {
         $conn = mysqli_init();
@@ -79,6 +98,7 @@ function connect_database(): mysqli
     exit;
 }
 
+// Pemetaan label bahasa Indonesia untuk status booking, status batch, dan peran akun
 function api_booking_status_label(string $status): string
 {
     $map = [
@@ -110,6 +130,9 @@ function api_role_label(string $role): string
     return $map[$role] ?? $role;
 }
 
+/**
+ * Menormalkan tipe data baris pengguna dari MySQL sekaligus menyembunyikan kolom password.
+ */
 function format_user_row(array $row): array
 {
     $role = (string) ($row['role'] ?? 'customer');
@@ -126,6 +149,10 @@ function format_user_row(array $row): array
     ];
 }
 
+/**
+ * Menormalkan tipe data baris pemesanan (angka menjadi int/float, bukan string)
+ * dan menghitung estimasi harga otomatis dari berat estimasi × tarif per kg.
+ */
 function format_booking_row(array $row): array
 {
     $pricePerKg      = isset($row['price_per_kg']) ? (int) $row['price_per_kg'] : 0;
@@ -204,6 +231,8 @@ function format_booking_row(array $row): array
     return $formatted;
 }
 
+// ===== Utilitas Token Stateless (HMAC-SHA256, tanpa tabel sesi tambahan di DB) =====
+
 function base64url_encode(string $data): string
 {
     return rtrim(strtr(base64_encode($data), '+/', '-_'), '=');
@@ -219,6 +248,9 @@ function base64url_decode(string $data): string
     return $decoded === false ? '' : $decoded;
 }
 
+/**
+ * Membuat token login berisi ID user, role, email, waktu dibuat, dan masa berlaku.
+ */
 function generate_auth_token(array $user): string
 {
     $now = time();
@@ -234,6 +266,10 @@ function generate_auth_token(array $user): string
     return $encoded . '.' . base64url_encode($sig);
 }
 
+/**
+ * Memverifikasi tanda tangan HMAC dan masa berlaku token.
+ * Mengembalikan payload array jika valid, atau null jika rusak/kedaluwarsa.
+ */
 function verify_auth_token(string $token): ?array
 {
     $parts = explode('.', trim($token));
@@ -256,6 +292,10 @@ function verify_auth_token(string $token): ?array
     return $payload;
 }
 
+/**
+ * Mengambil token dari header Authorization: Bearer <token> atau fallback X-Auth-Token
+ * (beberapa konfigurasi Apache menghapus header Authorization secara default).
+ */
 function extract_auth_token(): ?string
 {
     $authHeader = '';
@@ -290,6 +330,11 @@ function extract_auth_token(): ?string
     return null;
 }
 
+/**
+ * Middleware autentikasi untuk endpoint mobile.
+ * Memverifikasi token, memastikan akun masih aktif di database,
+ * dan menolak akses role 'admin' atau role yang tidak diizinkan.
+ */
 function require_mobile_auth(mysqli $conn, array $allowedRoles = ['customer', 'collector']): array
 {
     $token = extract_auth_token();
@@ -336,6 +381,10 @@ function require_mobile_auth(mysqli $conn, array $allowedRoles = ['customer', 'c
     return format_user_row($user);
 }
 
+/**
+ * Menghitung jarak permukaan bumi (kilometer) antara dua koordinat GPS
+ * menggunakan rumus Haversine.
+ */
 function haversine_km(float $lat1, float $lon1, float $lat2, float $lon2): float
 {
     $earthRadius = 6371.0;
@@ -352,6 +401,10 @@ function haversine_km(float $lat1, float $lon1, float $lat2, float $lon2): float
 /**
  * Deterministic greedy Nearest-Neighbor ordering using Haversine distance.
  * If startLat/startLng are null, starts from $stops[0].
+ */
+/**
+ * Mengurutkan titik penjemputan secara greedy Nearest-Neighbor berdasarkan jarak Haversine.
+ * Jika titik awal (startLat/startLng) kosong, urutan dimulai dari elemen pertama ($stops[0]).
  */
 function order_stops_nearest_neighbor(array $stops, ?float $startLat = null, ?float $startLng = null): array
 {

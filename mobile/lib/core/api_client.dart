@@ -1,11 +1,14 @@
+// Klien HTTP REST API untuk komunikasi Flutter dengan backend PHP Native (api/*.php).
+// Menyimpan Base URL server dan token Bearer di SharedPreferences agar tetap tersimpan
+// meskipun aplikasi ditutup.
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
+/// Exception khusus untuk membawa pesan error berbahasa Indonesia dari server/jaringan.
 class ApiException implements Exception {
   final String message;
   final int statusCode;
@@ -17,35 +20,24 @@ class ApiException implements Exception {
 }
 
 class ApiClient {
-  static const String _prefBaseUrl = 'mulungin_api_base_url';
+  // Gunakan key v2 agar cache URL lama otomatis berpindah ke URL Serveo default
+  static const String _prefBaseUrl = 'mulungin_api_base_url_v2';
   static const String _prefToken = 'mulungin_auth_token';
 
+  // URL server REST API bawaan (tunnel Serveo yang terhubung ke VPS kampus)
   static String get defaultBaseUrl {
-    if (kIsWeb) {
-      return 'http://localhost:8000/api';
-    }
-    if (Platform.isAndroid) {
-      return 'http://10.0.2.2:8000/api';
-    }
-    return 'http://localhost:8000/api';
+    return 'https://mulungin.serveousercontent.com/api';
   }
 
+  // Pilihan preset cepat pada menu Pengaturan Server REST API
   static const List<Map<String, String>> presets = [
     {
-      'label': 'PHP Server (Android Emulator)',
-      'url': 'http://10.0.2.2:8000/api',
+      'label': 'Serveo Tunnel (Online)',
+      'url': 'https://mulungin.serveousercontent.com/api',
     },
     {
       'label': 'PHP Server (Web / Windows / Desktop)',
       'url': 'http://localhost:8000/api',
-    },
-    {
-      'label': 'Laragon Apache (Android Emulator)',
-      'url': 'http://10.0.2.2/mulungin/api',
-    },
-    {
-      'label': 'Laragon Apache (Web / Windows)',
-      'url': 'http://localhost/mulungin/api',
     },
   ];
 
@@ -55,6 +47,7 @@ class ApiClient {
   String get baseUrl => _baseUrl;
   String? get token => _token;
 
+  /// Membaca Base URL dan token login yang tersimpan di penyimpanan lokal perangkat.
   Future<void> init() async {
     final prefs = await SharedPreferences.getInstance();
     final savedUrl = prefs.getString(_prefBaseUrl);
@@ -91,6 +84,8 @@ class ApiClient {
     }
   }
 
+  /// Menyusun header JSON dan melampirkan token di Authorization serta X-Auth-Token
+  /// agar kompatibel dengan server Apache maupun PHP built-in server.
   Map<String, String> _headers() {
     final headers = <String, String>{
       'Accept': 'application/json',
@@ -145,6 +140,8 @@ class ApiClient {
     );
   }
 
+  /// Menjalankan request HTTP dengan timeout, parsing JSON aman,
+  /// dan menerjemahkan error koneksi ke pesan bahasa Indonesia yang mudah dipahami.
   Future<Map<String, dynamic>> _send(
     Future<http.Response> Function() request, {
     int timeoutSeconds = 12,

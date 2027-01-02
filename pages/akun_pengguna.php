@@ -1,10 +1,12 @@
 <?php
+// Halaman manajemen akun Masyarakat & Pengepul: pantau aktivitas dan aktifkan/tangguhkan akses akun
 include __DIR__ . '/../config/auth.php';
 include __DIR__ . '/../config/koneksi.php';
 /** @var mysqli $conn */
 
 $page_title = 'Akun pengguna';
 
+// Toggle status aktif/ditangguhkan untuk akun non-admin (berpengaruh langsung ke login API mobile)
 if (isset($_POST['toggle_id'])) {
     $id = (int) $_POST['toggle_id'];
     mysqli_query($conn, "UPDATE users SET is_active = IF(is_active=1, 0, 1) WHERE id=$id AND role != 'admin'");

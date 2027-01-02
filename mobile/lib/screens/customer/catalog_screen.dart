@@ -1,3 +1,4 @@
+// Halaman katalog harga sampah dilengkapi fitur pencarian dan kalkulator estimasi nilai jual.
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 

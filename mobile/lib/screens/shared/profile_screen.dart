@@ -1,3 +1,5 @@
+// Halaman profil bersama (dipakai Masyarakat & Pengepul):
+// menampilkan ringkasan statistik, edit profil, ubah password, pengaturan server API, dan logout.
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 

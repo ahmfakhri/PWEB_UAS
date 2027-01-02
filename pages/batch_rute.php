@@ -1,10 +1,12 @@
 <?php
+// Halaman batch & rute penjemputan: kelola batch, lihat daftar titik, dan tampilkan jalur di peta OpenStreetMap (Leaflet)
 include __DIR__ . '/../config/auth.php';
 include __DIR__ . '/../config/koneksi.php';
 /** @var mysqli $conn */
 
 $page_title = 'Batch & rute penjemputan';
 
+// Tangani penambahan batch penjemputan baru dari form
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'add_batch') {
     $code = mysqli_real_escape_string($conn, strtoupper(trim($_POST['batch_code'])));
     $name = mysqli_real_escape_string($conn, trim($_POST['name']));
@@ -20,6 +22,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
     exit;
 }
 
+// Hapus batch berdasarkan ID (relasi booking otomatis menjadi NULL karena ON DELETE SET NULL)
 if (isset($_GET['hapus'])) {
     $id = (int) $_GET['hapus'];
     mysqli_query($conn, "DELETE FROM batches WHERE id=$id");

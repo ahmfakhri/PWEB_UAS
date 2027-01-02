@@ -1,3 +1,6 @@
+// Provider state untuk role Pengepul (collector):
+// memuat dashboard, daftar batch, antrean pending sistem, fitur Auto-Batching,
+// mulai rute, input berat aktual titik jemputan, dan penyelesaian rute batch.
 import 'package:flutter/foundation.dart';
 
 import '../core/api_client.dart';
@@ -152,6 +155,7 @@ class CollectorProvider extends ChangeNotifier {
     }
   }
 
+  /// Meminta backend mengelompokkan pesanan pending terdekat menjadi 1 batch baru.
   Future<BatchModel?> autoBatch({
     int maxStops = 5,
     double radiusKm = 3.0,
@@ -199,6 +203,7 @@ class CollectorProvider extends ChangeNotifier {
     }
   }
 
+  /// Mengubah status batch dari 'open' menjadi 'on_progress' saat pengepul mulai berkeliling.
   Future<bool> startRoute(int batchId) async {
     _submitting = true;
     _error = null;
@@ -226,6 +231,7 @@ class CollectorProvider extends ChangeNotifier {
     }
   }
 
+  /// Menyimpan berat aktual hasil timbang untuk 1 titik dan menandainya selesai.
   Future<Map<String, dynamic>?> completeStopPickup({
     required int batchId,
     required int bookingId,
@@ -269,6 +275,7 @@ class CollectorProvider extends ChangeNotifier {
     }
   }
 
+  /// Menutup batch menjadi 'completed' setelah seluruh titik di dalamnya selesai dijemput.
   Future<bool> completeBatch(int batchId) async {
     _submitting = true;
     _error = null;

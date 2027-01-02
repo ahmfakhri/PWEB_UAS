@@ -1,10 +1,12 @@
 <?php
+// Halaman manajemen pemesanan penjemputan: lihat detail, ubah status, tugaskan ke batch, dan koreksi berat/harga
 include __DIR__ . '/../config/auth.php';
 include __DIR__ . '/../config/koneksi.php';
 /** @var mysqli $conn */
 
 $page_title = 'Pemesanan penjemputan';
 
+// Simpan pembaruan status, penugasan batch, berat aktual, dan harga akhir dari modal detail
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['booking_id'])) {
     $id       = (int) $_POST['booking_id'];
     $status   = mysqli_real_escape_string($conn, $_POST['status']);

@@ -1,3 +1,4 @@
+/// Model data akun pengguna (Masyarakat / Pengepul) hasil respons JSON REST API.
 class UserModel {
   final int id;
   final String name;
@@ -42,6 +43,7 @@ class UserModel {
     );
   }
 
+  // Helper aman karena MySQL/PHP kadang mengirim angka sebagai int maupun String
   static int _toInt(dynamic value) {
     if (value is int) return value;
     if (value is num) return value.toInt();

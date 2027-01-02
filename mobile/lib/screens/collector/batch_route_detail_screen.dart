@@ -1,3 +1,6 @@
+// Halaman detail rute batch untuk Pengepul:
+// menampilkan peta rute OpenStreetMap bernomor, tombol Mulai Rute / Selesaikan Batch,
+// navigasi eksternal & telepon pelanggan, serta bottom sheet input berat aktual tiap titik.
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';

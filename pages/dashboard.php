@@ -1,10 +1,12 @@
 <?php
+// Halaman ringkasan operasional Web Admin: statistik pemesanan, batch, dan 6 aktivitas terbaru
 include __DIR__ . '/../config/auth.php';
 include __DIR__ . '/../config/koneksi.php';
 /** @var mysqli $conn */
 
 $page_title = 'Dashboard';
 
+// Hitung metrik utama langsung dari database db_mulungin
 $total_bookings  = mysqli_fetch_row(mysqli_query($conn, "SELECT COUNT(*) FROM bookings"))[0];
 $total_batches   = mysqli_fetch_row(mysqli_query($conn, "SELECT COUNT(*) FROM batches"))[0];
 $waiting_pickups = mysqli_fetch_row(mysqli_query($conn, "SELECT COUNT(*) FROM bookings WHERE status IN ('pending', 'assigned')"))[0];

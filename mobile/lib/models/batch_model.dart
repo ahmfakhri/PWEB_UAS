@@ -1,5 +1,7 @@
 import 'booking_model.dart';
 
+/// Model batch rute penjemputan milik pengepul (tabel batches)
+/// beserta daftar titik kunjungan terurut (stops) dan ringkasan progres pengerjaan.
 class BatchModel {
   final int id;
   final String batchCode;

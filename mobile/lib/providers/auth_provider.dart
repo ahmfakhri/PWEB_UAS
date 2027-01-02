@@ -1,3 +1,5 @@
+// Provider autentikasi: mengelola sesi login/register, validasi token awal,
+// pembaruan profil & password, serta penyimpanan URL Server REST API.
 import 'package:flutter/foundation.dart';
 
 import '../core/api_client.dart';
@@ -20,6 +22,7 @@ class AuthProvider extends ChangeNotifier {
   bool get isAuthenticated => _user != null && apiClient.token != null;
   String get baseUrl => apiClient.baseUrl;
 
+  /// Memuat pengaturan server & token tersimpan saat aplikasi dibuka, lalu memvalidasi ke /auth.php?action=me.
   Future<void> init() async {
     await apiClient.init();
     if (apiClient.token != null && apiClient.token!.isNotEmpty) {
@@ -186,6 +189,7 @@ class AuthProvider extends ChangeNotifier {
     return (res['message'] ?? 'Koneksi berhasil!').toString();
   }
 
+  /// Menghapus token lokal dan mengembalikan pengguna ke halaman login.
   Future<void> logout() async {
     await apiClient.setToken(null);
     _user = null;

@@ -1,3 +1,4 @@
+// Halaman pendaftaran akun baru. Pengguna hanya dapat memilih peran Masyarakat atau Pengepul.
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 

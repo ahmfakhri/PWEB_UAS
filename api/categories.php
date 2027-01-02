@@ -1,6 +1,10 @@
 <?php
 declare(strict_types=1);
 
+/**
+ * Endpoint katalog harga sampah (GET /api/categories.php).
+ * Mengembalikan seluruh kategori sampah beserta tarif beli per kilogram dari tabel waste_categories.
+ */
 require_once __DIR__ . '/bootstrap.php';
 /** @var mysqli $conn */
 

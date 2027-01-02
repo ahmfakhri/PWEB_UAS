@@ -1,3 +1,5 @@
+// Halaman masuk (login) khusus role Masyarakat & Pengepul.
+// Dilengkapi tombol isi cepat akun demo dan akses ke Pengaturan Server REST API.
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -277,10 +279,10 @@ class _LoginScreenState extends State<LoginScreen> {
                               children: [
                                 ActionChip(
                                   avatar: const Icon(Icons.person_outline, size: 16, color: AppColors.primaryGreen),
-                                  label: const Text('Masyarakat (Ahmad)', style: TextStyle(fontSize: 11.5)),
+                                  label: const Text('Masyarakat (Fulan)', style: TextStyle(fontSize: 11.5)),
                                   backgroundColor: AppColors.pageBg,
                                   side: const BorderSide(color: AppColors.border),
-                                  onPressed: () => _fillDemo('ahmad.user@gmail.com', 'user123'),
+                                  onPressed: () => _fillDemo('fulan.user@gmail.com', 'user123'),
                                 ),
                                 ActionChip(
                                   avatar: const Icon(Icons.local_shipping_outlined, size: 16, color: AppColors.infoFg),

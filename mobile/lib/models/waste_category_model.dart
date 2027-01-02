@@ -1,3 +1,4 @@
+/// Model kategori sampah dan tarif beli per kg dari tabel waste_categories.
 class WasteCategory {
   final int id;
   final String name;

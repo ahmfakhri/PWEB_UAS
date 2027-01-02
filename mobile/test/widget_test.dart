@@ -99,7 +99,7 @@ void main() {
     );
 
     expect(find.text('Masuk Akun'), findsOneWidget);
-    expect(find.text('Masyarakat (Ahmad)'), findsOneWidget);
+    expect(find.text('Masyarakat (Fulan)'), findsOneWidget);
     expect(find.text('Pengepul (Pak Budi)'), findsOneWidget);
     expect(find.text('Pengepul (Pak Slamet)'), findsOneWidget);
   });

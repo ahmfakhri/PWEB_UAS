@@ -1,3 +1,5 @@
+// Bottom sheet konfigurasi Auto-Batching untuk Pengepul.
+// Mengirim maksimal titik, radius area (km), dan nama rute opsional ke endpoint /batches.php?action=auto_batch.
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
